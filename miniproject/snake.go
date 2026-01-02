@@ -9,31 +9,31 @@ import (
 )
 
 type point struct {
-	x, y int
+	X, Y int
 }
 
 var (
-	snake     []point
+	Snake     []point
 	direction = point{1, 0}
-	food      point
-	width     = 30
-	height    = 20
-	score     = 0
-	gameover  = false
+	Food      point
+	Width     = 30
+	Height    = 20
+	Score     = 0
+	Gameover  = false
 )
 
-func placeFood() {
-	food = point{
-		x: rand.Intn(width),
-		y: rand.Intn(height),
+func PlaceFood() {
+	Food = point{
+		X: rand.Intn(Width),
+		Y: rand.Intn(Height),
 	}
 }
 
 func Resetgame() {
-	snake = []point{{width / 2, height / 2}}
-	placeFood()
-	score = 0
-	gameover = false
+	Snake = []point{{Width / 2, Height / 2}}
+	PlaceFood()
+	Score = 0
+	Gameover = false
 	direction = point{1, 0}
 }
 func HandleInput() {
@@ -42,19 +42,19 @@ func HandleInput() {
 		case termbox.EventKey:
 			switch ev.Key {
 			case termbox.KeyArrowUp:
-				if direction.y != 1 {
+				if direction.Y != 1 {
 					direction = point{0, -1}
 				}
 			case termbox.KeyArrowDown:
-				if direction.y != -1 {
+				if direction.Y != -1 {
 					direction = point{0, 1}
 				}
 			case termbox.KeyArrowLeft:
-				if direction.x != 1 {
+				if direction.X != 1 {
 					direction = point{-1, 0}
 				}
 			case termbox.KeyArrowRight:
-				if direction.x != -1 {
+				if direction.X != -1 {
 					direction = point{1, 0}
 				}
 			}
@@ -62,40 +62,40 @@ func HandleInput() {
 	}
 }
 func update() {
-	head := snake[0]
-	newHead := point{head.x + direction.x, head.y + direction.y}
+	head := Snake[0]
+	newHead := point{head.X + direction.X, head.Y + direction.Y}
 
 	// collision with walls
-	if newHead.x < 0 || newHead.x >= width || newHead.y < 0 || newHead.y >= height {
-		gameover = true
+	if newHead.X < 0 || newHead.X >= Width || newHead.Y < 0 || newHead.Y >= Height {
+		Gameover = true
 		return
 	}
 	// collision with body
-	for _, p := range snake {
+	for _, p := range Snake {
 		if p == newHead {
-			gameover = true
+			Gameover = true
 			return
 		}
 	}
 	// Eat Food
-	if newHead == food {
-		score++
-		placeFood()
+	if newHead == Food {
+		Score++
+		PlaceFood()
 	} else {
-		snake = snake[:len(snake)-1] //remove tail
+		Snake = Snake[:len(Snake)-1] //remove tail
 	}
-	snake = append([]point{newHead}, snake...) //add new head
+	Snake = append([]point{newHead}, Snake...) //add new head
 }
 
 func Draw() {
 	termbox.Clear(termbox.ColorDefault, termbox.ColorDefault)
 
 	// draw snake
-	for _, p := range snake {
-		termbox.SetCell(p.x, p.y, '█', termbox.ColorWhite, termbox.ColorDefault)
+	for _, p := range Snake {
+		termbox.SetCell(p.X, p.Y, '█', termbox.ColorWhite, termbox.ColorDefault)
 	}
 	// Draw food
-	termbox.SetCell(food.x, food.y, '●', termbox.ColorRed, termbox.ColorDefault)
+	termbox.SetCell(Food.X, Food.Y, '●', termbox.ColorRed, termbox.ColorDefault)
 
 	termbox.Flush()
 
@@ -107,7 +107,7 @@ func PrintstringCentered(x, y int, format string) {
 	}
 }
 
-func Snake() {
+func Snakes() {
 	err := termbox.Init()
 	if err != nil {
 		log.Fatal(err)
@@ -119,7 +119,7 @@ func Snake() {
 
 	go HandleInput()
 
-	for !gameover {
+	for !Gameover {
 		update()
 		Draw()
 		time.Sleep(200 * time.Millisecond)
@@ -127,7 +127,7 @@ func Snake() {
 
 	termbox.Clear(termbox.ColorDefault, termbox.ColorDefault)
 	msg := "Game over!  score: %d | press esc to Exit"
-	PrintstringCentered(width/2, height/2, msg)
+	PrintstringCentered(Width/2, Height/2, msg)
 	termbox.Flush()
 
 	// Wait for EScto exit
